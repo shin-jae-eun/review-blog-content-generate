@@ -1,0 +1,35 @@
+{
+  "name": "bloggen",
+  "version": "0.1.0",
+  "description": "CLI blog post generator with SEO optimization — keyword to Markdown/TXT",
+  "type": "module",
+  "bin": {
+    "bloggen": "./dist/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "generate": "tsx src/cli.ts generate"
+  },
+  "keywords": ["blog", "seo", "markdown", "generator", "cli"],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "js-yaml": "^4.1.0",
+    "openai": "^4.73.0",
+    "ora": "^8.1.0",
+    "transliteration": "^2.3.5"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.17.0",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
