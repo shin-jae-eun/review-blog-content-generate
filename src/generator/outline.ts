@@ -1,7 +1,7 @@
 import type { BlogOptions, Outline, OutlineHeading, SEOMeta } from '../types.js';
 import { LENGTH_MAP } from '../types.js';
 
-// ─── Section templates ───────────────────────────────────────────────
+// ─── 섹션 템플릿 인터페이스 ───────────────────────────────────────
 interface SectionTemplate {
   h2: string;
   h3s: string[];
@@ -80,7 +80,12 @@ const TECH_TEMPLATES: Record<string, SectionTemplate[]> = {
 };
 
 /**
- * Generate an outline (H1 + H2 + H3 tree) for the blog post.
+ * 블로그 포스트의 아웃라인(H1 + H2 + H3 트리)을 생성한다.
+ * - H1: 1개 (SEO 제목)
+ * - H2: 길이 설정에 따라 4~8개
+ * - H3: H2당 1~3개
+ * - review 스타일: 소개→분위기→메뉴→후기→서비스→장단점→총평→기본정보
+ * - tech 스타일: 개념→중요성→시작→전략→활용→TL;DR→FAQ
  */
 export function generateOutline(options: BlogOptions, seo: SEOMeta): Outline {
   const lang = options.lang ?? 'ko';
@@ -92,10 +97,10 @@ export function generateOutline(options: BlogOptions, seo: SEOMeta): Outline {
 
   const headings: OutlineHeading[] = [];
 
-  // H1 — always the SEO title
+  // H1 — 항상 SEO 제목을 사용
   headings.push({ level: 'h1', text: seo.title });
 
-  // Select H2 count within range
+  // 길이 설정에 따른 H2 개수 결정
   const h2Count = Math.min(
     lengthCfg.sections.h2Max,
     Math.max(lengthCfg.sections.h2Min, templates.length),
@@ -115,8 +120,8 @@ export function generateOutline(options: BlogOptions, seo: SEOMeta): Outline {
     }
   }
 
-  // Review style: 마무리 인사 대신 간단 정리
-  // Tech style: TL;DR + FAQ
+  // review 스타일: 마무리 인사로 끝냄
+  // tech 스타일: TL;DR + FAQ 섹션 추가
   if (style === 'tech') {
     const tldr: Record<string, string> = { ko: 'TL;DR 요약', en: 'TL;DR', ja: 'TL;DR まとめ' };
     const faq: Record<string, string> = { ko: '자주 묻는 질문 (FAQ)', en: 'Frequently Asked Questions', ja: 'よくある質問 (FAQ)' };

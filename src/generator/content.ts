@@ -4,26 +4,31 @@ import { generateSEO } from './seo.js';
 import { generateOutline } from './outline.js';
 
 // ═══════════════════════════════════════════════════════════════════════
-//  OpenAI Content Provider
+//  OpenAI 콘텐츠 프로바이더 — OpenAI API를 사용하여 블로그 본문을 생성
 // ═══════════════════════════════════════════════════════════════════════
 
+/** OpenAI API를 사용하여 SEO, 아웃라인, 본문을 생성하는 콘텐츠 프로바이더 클래스 */
 export class OpenAIProvider implements ContentProvider {
   private apiKey: string;
   private model: string;
 
+  /** OpenAI 클라이언트 초기화 (API 키 및 모델명 설정) */
   constructor(apiKey: string, model = 'gpt-4o-mini') {
     this.apiKey = apiKey;
     this.model = model;
   }
 
+  /** 키워드 기반 SEO 메타데이터(제목, 설명, 슬러그, 태그)를 생성 */
   async generateSEO(options: BlogOptions): Promise<SEOMeta> {
     return generateSEO(options);
   }
 
+  /** SEO 메타데이터를 기반으로 블로그 아웃라인(H1/H2/H3 구조)을 생성 */
   async generateOutline(options: BlogOptions, seo: SEOMeta): Promise<Outline> {
     return generateOutline(options, seo);
   }
 
+  /** OpenAI API를 호출하여 아웃라인에 맞는 블로그 본문 전체를 생성 */
   async generateContent(options: BlogOptions, seo: SEOMeta, outline: Outline): Promise<string> {
     const { default: OpenAI } = await import('openai');
     const client = new OpenAI({ apiKey: this.apiKey });
@@ -67,7 +72,8 @@ Write the full blog post body following the outline above. Start from the first 
     return response.choices[0]?.message?.content?.trim() ?? '';
   }
 
-  // ─── Review System Prompt (체험단/맛집/리뷰) ─────────────────────
+  // ─── 리뷰 시스템 프롬프트 생성 (체험단/맛집/리뷰 스타일) ──────────
+  /** 체험단/맛집/리뷰 스타일의 OpenAI 시스템 프롬프트를 구성하는 메서드 */
   private buildReviewPrompt(
     lang: string,
     tone: string,
@@ -97,7 +103,8 @@ Structure hints:
 - The last section (찾아가는 길) should be concise, bullet-point formatted.`;
   }
 
-  // ─── Tech System Prompt (기술블로그) ──────────────────────────────
+  // ─── 기술블로그 시스템 프롬프트 생성 ──────────────────────────────
+  /** 기술블로그 스타일의 OpenAI 시스템 프롬프트를 구성하는 메서드 */
   private buildTechPrompt(
     lang: string,
     tone: string,
@@ -119,10 +126,10 @@ Rules:
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-//  Template Content Provider (offline fallback)
+//  템플릿 콘텐츠 프로바이더 — AI 없이 미리 정의된 템플릿으로 본문 생성 (오프라인 폴백)
 // ═══════════════════════════════════════════════════════════════════════
 
-// ─── REVIEW style section content (체험단 말투) ──────────────────────
+// ─── 리뷰 스타일 섹션별 콘텐츠 템플릿 (체험단 말투) ──────────────────
 const REVIEW_CONTENT: Record<string, Record<string, string[]>> = {
   ko: {
     intro: [
@@ -235,7 +242,7 @@ const REVIEW_CONTENT: Record<string, Record<string, string[]>> = {
   },
 };
 
-// ─── TECH style section content — 기존 그대로 ────────────────────────
+// ─── 기술블로그 스타일 섹션별 콘텐츠 템플릿 ────────────────────────────
 const TECH_CONTENT: Record<string, Record<string, string[]>> = {
   ko: {
     definition: [
@@ -299,7 +306,8 @@ const TECH_CONTENT: Record<string, Record<string, string[]>> = {
   },
 };
 
-// ─── Section classifier for REVIEW ───────────────────────────────────
+// ─── 리뷰 스타일: 제목 텍스트로 섹션 종류를 판별하는 분류기 ──────────
+/** 리뷰 아웃라인의 제목 텍스트를 분석하여 해당 섹션 카테고리(소개, 분위기, 메뉴 등)를 반환 */
 function classifyReviewSection(headingText: string): string {
   const t = headingText.toLowerCase();
   if (/소개|정보|about/.test(t)) return 'place_intro';
@@ -313,7 +321,8 @@ function classifyReviewSection(headingText: string): string {
   return 'place_intro';
 }
 
-// ─── Section classifier for TECH ─────────────────────────────────────
+// ─── 기술블로그 스타일: 제목 텍스트로 섹션 종류를 판별하는 분류기 ────
+/** 기술블로그 아웃라인의 제목 텍스트를 분석하여 해당 섹션 카테고리(정의, 중요성, 전략 등)를 반환 */
 function classifyTechSection(headingText: string, lang: string): string {
   const t = headingText.toLowerCase();
   const patterns: Record<string, RegExp> = {
@@ -332,7 +341,8 @@ function classifyTechSection(headingText: string, lang: string): string {
   return 'definition';
 }
 
-// ─── H3 content generators ───────────────────────────────────────────
+// ─── H3 레벨 콘텐츠 생성 헬퍼 함수들 ─────────────────────────────────
+/** 리뷰 스타일 H3 소제목에 대한 본문 텍스트를 랜덤 템플릿으로 생성 */
 function reviewH3Content(heading: string, keyword: string, lang: string): string {
   if (lang === 'ko') {
     const templates = [
@@ -349,6 +359,7 @@ function reviewH3Content(heading: string, keyword: string, lang: string): string
   return templates[Math.floor(Math.random() * templates.length)]!;
 }
 
+/** 기술블로그 스타일 H3 소제목에 대한 본문 텍스트를 랜덤 템플릿으로 생성 */
 function techH3Content(heading: string, keyword: string, lang: string): string {
   if (lang === 'ko') {
     const templates = [
@@ -365,7 +376,8 @@ function techH3Content(heading: string, keyword: string, lang: string): string {
   return templates[Math.floor(Math.random() * templates.length)]!;
 }
 
-// ─── TL;DR & FAQ (tech only) ─────────────────────────────────────────
+// ─── TL;DR 및 FAQ 생성 (기술블로그 전용) ────────────────────────────
+/** 기술블로그 하단에 들어갈 TL;DR(핵심 요약) 항목을 언어별로 생성 */
 function generateTLDR(keyword: string, lang: string): string[] {
   if (lang === 'ko') {
     return [
@@ -383,6 +395,7 @@ function generateTLDR(keyword: string, lang: string): string[] {
   ];
 }
 
+/** 기술블로그 하단에 들어갈 FAQ(자주 묻는 질문) 항목을 언어별로 생성 */
 function generateFAQ(keyword: string, lang: string): string[] {
   if (lang === 'ko') {
     return [
@@ -411,18 +424,22 @@ function generateFAQ(keyword: string, lang: string): string[] {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-//  Template Provider
+//  템플릿 프로바이더 클래스 — AI 없이 오프라인으로 블로그 본문 생성
 // ═══════════════════════════════════════════════════════════════════════
 
+/** AI 없이 미리 정의된 템플릿을 사용하여 블로그 콘텐츠를 생성하는 프로바이더 클래스 */
 export class TemplateProvider implements ContentProvider {
+  /** 키워드 기반 SEO 메타데이터를 생성 */
   async generateSEO(options: BlogOptions): Promise<SEOMeta> {
     return generateSEO(options);
   }
 
+  /** SEO 메타데이터를 기반으로 아웃라인을 생성 */
   async generateOutline(options: BlogOptions, seo: SEOMeta): Promise<Outline> {
     return generateOutline(options, seo);
   }
 
+  /** 스타일(review/tech)에 따라 적절한 템플릿 기반 본문을 생성 */
   async generateContent(options: BlogOptions, seo: SEOMeta, outline: Outline): Promise<string> {
     const lang = options.lang ?? 'ko';
     const style = options.style ?? 'review';
@@ -433,7 +450,8 @@ export class TemplateProvider implements ContentProvider {
     return this.generateTechContent(options, seo, outline, lang);
   }
 
-  // ─── Review content ────────────────────────────────────────────────
+  // ─── 리뷰 스타일 콘텐츠 생성 ────────────────────────────────────────
+  /** 체험단/맛집 리뷰 스타일의 본문을 템플릿 기반으로 조립하여 생성 */
   private generateReviewContent(
     options: BlogOptions,
     _seo: SEOMeta,
@@ -487,7 +505,8 @@ export class TemplateProvider implements ContentProvider {
     return lines.join('\n');
   }
 
-  // ─── Tech content (기존 로직) ──────────────────────────────────────
+  // ─── 기술블로그 스타일 콘텐츠 생성 ──────────────────────────────────
+  /** 기술블로그 스타일의 본문을 템플릿 기반으로 조립하여 생성 */
   private generateTechContent(
     options: BlogOptions,
     _seo: SEOMeta,
@@ -545,8 +564,9 @@ export class TemplateProvider implements ContentProvider {
   }
 }
 
-// ─── Factory ─────────────────────────────────────────────────────────
+// ─── 프로바이더 팩토리 함수 ─────────────────────────────────────────
 
+/** 옵션에 따라 적절한 콘텐츠 프로바이더(OpenAI 또는 Template)를 생성하여 반환하는 팩토리 함수 */
 export function createProvider(options: BlogOptions): ContentProvider {
   if (options.noAi) {
     return new TemplateProvider();

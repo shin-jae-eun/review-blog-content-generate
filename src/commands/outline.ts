@@ -7,14 +7,14 @@ import { resolveFilePath, writeFileSafe, buildBaseName } from '../utils/file-io.
 import { createProvider } from '../generator/content.js';
 
 /**
- * `bloggen outline` — generate SEO metadata + outline only.
+ * `bloggen outline` — SEO 메타데이터 + 아웃라인만 생성하는 서브커맨드
  *
- * Prints the outline to stdout. Optionally saves to a file.
+ * 아웃라인을 터미널에 출력하고, --save 옵션 사용 시 파일로도 저장
  */
 export async function runOutline(
   opts: BlogOptions & { save?: boolean },
 ): Promise<void> {
-  // ── Validate ─────────────────────────────────────────────────────
+  // ── 입력 값 검증 ─────────────────────────────────────────────────
   const validation = validateOptions(opts);
   if (!validation.valid) {
     console.error(chalk.red('Validation errors:'));
@@ -27,7 +27,7 @@ export async function runOutline(
   const seo = await provider.generateSEO(opts);
   const outline = await provider.generateOutline(opts, seo);
 
-  // ── Print SEO ────────────────────────────────────────────────────
+  // ── SEO 메타데이터 출력 ────────────────────────────────────────────
   console.log('');
   console.log(chalk.bold.underline('SEO Metadata'));
   console.log(chalk.bold('  Title:       ') + seo.title);
@@ -36,7 +36,7 @@ export async function runOutline(
   console.log(chalk.bold('  Tags:        ') + seo.tags.join(', '));
   console.log('');
 
-  // ── Print Outline ────────────────────────────────────────────────
+  // ── 아웃라인 출력 ──────────────────────────────────────────────
   console.log(chalk.bold.underline('Outline'));
   for (const h of outline.headings) {
     const indent = h.level === 'h1' ? '' : h.level === 'h2' ? '  ' : '    ';
@@ -45,7 +45,7 @@ export async function runOutline(
   }
   console.log('');
 
-  // ── Optionally save ──────────────────────────────────────────────
+  // ── --save 옵션 사용 시 파일로 저장 ──────────────────────────────────
   if (opts.save) {
     const date = opts.date ?? formatDate();
     const baseName = buildBaseName(date, seo.slug);

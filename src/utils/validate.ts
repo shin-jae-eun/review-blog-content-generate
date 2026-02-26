@@ -1,5 +1,6 @@
 import type { BlogOptions } from '../types.js';
 
+/** 유효성 검사 결과 */
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
@@ -10,6 +11,10 @@ const VALID_TONES = ['formal', 'casual', 'professional'] as const;
 const VALID_LENGTHS = ['short', 'medium', 'long'] as const;
 const VALID_STYLES = ['review', 'tech'] as const;
 
+/**
+ * CLI 옵션의 유효성을 검사한다.
+ * keyword 필수 여부, lang/tone/length/style 허용값, date 포맷, title 길이 등을 체크한다.
+ */
 export function validateOptions(opts: Partial<BlogOptions>): ValidationResult {
   const errors: string[] = [];
 

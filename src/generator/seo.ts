@@ -70,7 +70,7 @@ const TECH_DESC_PATTERNS: Record<string, string[]> = {
   ],
 };
 
-// ─── Review-style tag pool ───────────────────────────────────────────
+// ─── 리뷰 스타일 추가 태그 ─────────────────────────────────────────
 const REVIEW_EXTRA_TAGS: Record<string, string[]> = {
   ko: ['후기', '리뷰', '추천', '방문후기', '솔직후기', '맛집', '내돈내산'],
   en: ['review', 'honest', 'recommendation', 'experience', 'visit'],
@@ -84,14 +84,15 @@ const TECH_EXTRA_TAGS: Record<string, string[]> = {
 };
 
 /**
- * Pick a random element from an array.
+ * 배열에서 랜덤으로 하나를 선택한다.
  */
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]!;
 }
 
 /**
- * Build a set of tags from a keyword.
+ * 키워드를 기반으로 태그 목록을 생성한다.
+ * 키워드를 공백 기준으로 분리한 후, 스타일별 추가 태그를 병합하여 5~10개를 반환한다.
  */
 function generateTags(keyword: string, lang: string, style: string): string[] {
   const tokens = keyword
@@ -109,14 +110,18 @@ function generateTags(keyword: string, lang: string, style: string): string[] {
 }
 
 /**
- * Generate SEO metadata from blog options.
+ * 블로그 옵션에서 SEO 메타데이터를 생성한다.
+ * - title: 60자 이하 (사용자 지정 제목 우선)
+ * - description: 155자 이하
+ * - slug: URL 안전 문자열
+ * - tags: 5~10개
  */
 export function generateSEO(options: BlogOptions): SEOMeta {
   const lang = options.lang ?? 'ko';
   const style = options.style ?? 'review';
   const keyword = options.keyword;
 
-  // ── Title ──────────────────────────────────────────────────────────
+  // ── 제목 생성 (사용자 지정 우선) ──────────────────────────────
   let title: string;
   if (options.title) {
     title = options.title;
@@ -131,7 +136,7 @@ export function generateSEO(options: BlogOptions): SEOMeta {
     title = title.slice(0, 57) + '...';
   }
 
-  // ── Description ────────────────────────────────────────────────────
+  // ── 설명문 생성 ─────────────────────────────────────────────
   const descPatterns = style === 'review'
     ? (REVIEW_DESC_PATTERNS[lang] ?? REVIEW_DESC_PATTERNS['ko']!)
     : (TECH_DESC_PATTERNS[lang] ?? TECH_DESC_PATTERNS['ko']!);
@@ -141,10 +146,10 @@ export function generateSEO(options: BlogOptions): SEOMeta {
     description = description.slice(0, 152) + '...';
   }
 
-  // ── Slug ───────────────────────────────────────────────────────────
+  // ── 슬러그 생성 ──────────────────────────────────────────────
   const slug = slugify(keyword);
 
-  // ── Tags ───────────────────────────────────────────────────────────
+  // ── 태그 생성 ───────────────────────────────────────────────
   const tags = generateTags(keyword, lang, style);
 
   return { title, description, slug, tags };

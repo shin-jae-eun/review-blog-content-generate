@@ -2,10 +2,10 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, parse } from 'node:path';
 
 /**
- * Resolve a collision-free file path.
+ * 충돌 없는 파일 경로를 반환한다.
  *
- * If `content/posts/2026-02-26-my-slug.md` already exists, returns
- * `content/posts/2026-02-26-my-slug-1.md`, then `-2`, etc.
+ * `content/posts/2026-02-26-my-slug.md`가 이미 존재하면
+ * `2026-02-26-my-slug-1.md`, `-2` 순으로 suffix를 붙여 충돌을 회피한다.
  */
 export function resolveFilePath(dir: string, baseName: string, ext: string): string {
   const base = join(dir, `${baseName}${ext}`);
@@ -23,8 +23,8 @@ export function resolveFilePath(dir: string, baseName: string, ext: string): str
 }
 
 /**
- * Write content to a file, creating parent directories as needed.
- * Returns the absolute path that was written.
+ * 파일에 콘텐츠를 쓴다. 부모 디렉터리가 없으면 자동 생성한다.
+ * 작성된 파일의 절대 경로를 반환한다.
  */
 export function writeFileSafe(filePath: string, content: string): string {
   const dir = dirname(filePath);
@@ -36,8 +36,8 @@ export function writeFileSafe(filePath: string, content: string): string {
 }
 
 /**
- * Build the canonical base-name for a blog post file.
- *   e.g.  "2026-02-26-vibe-coding-productivity"
+ * 블로그 포스트 파일의 기본 이름을 조합한다.
+ * 예: "2026-02-26-vibe-coding-productivity"
  */
 export function buildBaseName(date: string, slug: string): string {
   return `${date}-${slug}`;

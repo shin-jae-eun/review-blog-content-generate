@@ -3,7 +3,7 @@ import type { BlogOptions, Frontmatter, SEOMeta } from '../types.js';
 import { formatDate } from '../utils/date.js';
 
 /**
- * Build a Frontmatter object from options + SEO metadata.
+ * 옵션과 SEO 메타데이터로부터 Frontmatter 객체를 조립한다.
  */
 export function buildFrontmatter(options: BlogOptions, seo: SEOMeta): Frontmatter {
   return {
@@ -19,14 +19,8 @@ export function buildFrontmatter(options: BlogOptions, seo: SEOMeta): Frontmatte
 }
 
 /**
- * Serialise a Frontmatter object to YAML frontmatter block.
- *
- * ```
- * ---
- * title: "My Post"
- * ...
- * ---
- * ```
+ * Frontmatter 객체를 YAML 문자열로 직렬화한다.
+ * `---` 구분자로 감싸진 프론트매터 블록을 반환한다.
  */
 export function renderFrontmatter(fm: Frontmatter): string {
   const yamlStr = yaml.dump(fm, {

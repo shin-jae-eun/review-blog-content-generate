@@ -9,17 +9,17 @@ import { createProvider } from '../generator/content.js';
 import { renderPost } from '../generator/render.js';
 
 /**
- * `bloggen generate` — full blog post generation pipeline.
+ * `bloggen generate` — 블로그 글 전체 생성 파이프라인
  *
- * 1. Validate input
- * 2. Generate SEO metadata (title, description, slug, tags)
- * 3. Generate outline (H1/H2/H3)
- * 4. Generate full body content
- * 5. Render markdown + plaintext
- * 6. Write .md and .txt files (collision-safe)
+ * 1. 입력 값 검증
+ * 2. SEO 메타데이터 생성 (제목, 설명, 슬러그, 태그)
+ * 3. 아웃라인 생성 (H1/H2/H3 구조)
+ * 4. 본문 콘텐츠 생성
+ * 5. Markdown + 평문 텍스트 렌더링
+ * 6. .md 및 .txt 파일 저장 (파일명 충돌 회피 지원)
  */
 export async function runGenerate(opts: BlogOptions): Promise<void> {
-  // ── 1. Validate ──────────────────────────────────────────────────
+  // ── 1. 입력 값 검증 ──────────────────────────────────────────────
   const validation = validateOptions(opts);
   if (!validation.valid) {
     console.error(chalk.red('Validation errors:'));
@@ -30,7 +30,7 @@ export async function runGenerate(opts: BlogOptions): Promise<void> {
   const spinner = ora({ text: 'Generating blog post…', spinner: 'dots' }).start();
 
   try {
-    // ── 2. Provider ──────────────────────────────────────────────────
+    // ── 2. 콘텐츠 프로바이더 선택 ──────────────────────────────────────
     const provider = createProvider(opts);
     const providerName = opts.noAi || !process.env['OPENAI_API_KEY']
       ? 'template'
@@ -39,19 +39,19 @@ export async function runGenerate(opts: BlogOptions): Promise<void> {
     spinner.text = `SEO metadata (${providerName} mode)…`;
     const seo = await provider.generateSEO(opts);
 
-    // ── 3. Outline ───────────────────────────────────────────────────
+    // ── 3. 아웃라인 생성 ─────────────────────────────────────────────
     spinner.text = 'Generating outline…';
     const outline = await provider.generateOutline(opts, seo);
 
-    // ── 4. Content ───────────────────────────────────────────────────
+    // ── 4. 본문 콘텐츠 생성 ───────────────────────────────────────────
     spinner.text = 'Generating content…';
     const body = await provider.generateContent(opts, seo, outline);
 
-    // ── 5. Render ────────────────────────────────────────────────────
+    // ── 5. Markdown + 평문 렌더링 ────────────────────────────────────────
     spinner.text = 'Rendering post…';
     const post = renderPost(opts, seo, outline, body);
 
-    // ── 6. Write files ───────────────────────────────────────────────
+    // ── 6. 파일 저장 ───────────────────────────────────────────────────
     spinner.text = 'Writing files…';
     const date = opts.date ?? formatDate();
     const baseName = buildBaseName(date, seo.slug);
@@ -65,7 +65,7 @@ export async function runGenerate(opts: BlogOptions): Promise<void> {
 
     spinner.succeed(chalk.green('Blog post generated!'));
 
-    // ── Summary ──────────────────────────────────────────────────────
+    // ── 결과 요약 출력 ────────────────────────────────────────────────
     console.log('');
     console.log(chalk.bold('  Title:       ') + seo.title);
     console.log(chalk.bold('  Slug:        ') + seo.slug);
